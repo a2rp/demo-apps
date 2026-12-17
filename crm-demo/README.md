@@ -69,33 +69,92 @@ The table supports changing page size and moving between result pages.
 
 - Node.js 20 or newer
 - npm
-- PostgreSQL, either local or hosted
+- PostgreSQL, either installed locally or hosted by a provider such as Supabase
 
-## Setup
+## Run the app locally
 
-Run commands from the `crm-demo` directory.
+Run these commands from the `crm-demo` project folder. The root `package.json` manages the frontend and backend as npm workspaces, so install dependencies once from this folder.
 
-Install dependencies:
+### 1. Install dependencies
 
 ```sh
 npm install
 ```
 
-Create `backend/.env` from `backend/.env.example`, then set `DATABASE_URL` to your PostgreSQL connection string. Keep `.env` private and do not commit it.
+### 2. Create or choose a PostgreSQL database
 
-Apply the database migrations:
+For a local PostgreSQL installation, create a database named `crm_demo` if it does not already exist:
+
+```sh
+createdb crm_demo
+```
+
+If you use Supabase or another hosted PostgreSQL provider, open its database connection settings and copy the PostgreSQL connection URL. The project name and database password alone are not a connection URL. See the [backend guide](backend/README.md) for more database setup details.
+
+### 3. Configure the backend
+
+Create your private environment file by copying the example. In PowerShell, run:
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+```
+
+Open `backend/.env` and set `DATABASE_URL` to your database connection URL. For local PostgreSQL, it may look like this:
+
+```env
+DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/crm_demo
+```
+
+Replace `YOUR_PASSWORD` with your local PostgreSQL password. For a hosted database, use its supplied URL and SSL settings. Keep `backend/.env` private. It is ignored by Git and must not be committed.
+
+### 4. Create the database tables
+
+Run the SQL migrations once after configuring the database. The migration command creates the contacts table and records which migrations have run:
 
 ```sh
 npm run migrate --workspace @crm-demo/backend
 ```
 
-Start the frontend and backend development servers:
+### 5. Start the frontend and backend
 
 ```sh
 npm run dev
 ```
 
-Vite prints the frontend URL. The frontend forwards `/api` and `/health` requests to Fastify at `http://127.0.0.1:3000`.
+This starts both development servers. Open the frontend URL printed by Vite, usually `http://localhost:5173`. The frontend sends `/api` and `/health` requests to the Fastify API at `http://127.0.0.1:3000`.
+
+To check the API directly, open `http://127.0.0.1:3000/health`. It should return JSON with status `ok`. Contact data needs a reachable database and completed migrations. Press `Ctrl+C` in the terminal to stop the development servers.
+
+## How the app works
+
+1. React displays the contacts page in the browser.
+2. The frontend calls the Fastify REST API for contact data.
+3. Fastify validates requests and passes contact operations through route, controller, service, and repository modules.
+4. The repository runs parameterized SQL queries against PostgreSQL.
+5. SQL migration files create and update the database schema.
+
+The app keeps its data in PostgreSQL, so contacts remain after restarting the browser or development server.
+
+## Quality checks
+
+Run these from the `crm-demo` project folder:
+
+```sh
+npm run build
+npm run lint
+npm test
+npm run typecheck --workspace @crm-demo/backend
+npm run format:check --workspace @crm-demo/backend
+```
+
+The build compiles the frontend and backend. Lint checks code style. Vitest runs the backend tests. The final two commands check backend TypeScript types and formatting.
+
+## Troubleshooting
+
+- If the app cannot load contacts, confirm PostgreSQL is running and `DATABASE_URL` in `backend/.env` is correct.
+- If the database is new, run the migration command from step 4.
+- If port `3000` or `5173` is already in use, stop the other process or change the relevant development server port.
+- The health endpoint can respond even when PostgreSQL is unavailable. A successful health check alone does not confirm that contact queries can reach the database.
 
 ## API
 
@@ -107,22 +166,12 @@ Vite prints the frontend URL. The frontend forwards `/api` and `/health` request
 | `PATCH`  | `/api/contacts/:id` | Update a contact.                                                 |
 | `DELETE` | `/api/contacts/:id` | Delete a contact.                                                 |
 
-## Quality checks
-
-Run from `crm-demo`:
-
-```sh
-npm run build
-npm run lint
-npm test
-npm run typecheck --workspace @crm-demo/backend
-npm run format:check --workspace @crm-demo/backend
-```
-
 ## Project layout
 
 ```text
 crm-demo/
+  package.json              Root npm workspace scripts
+  package-lock.json         Shared dependency lockfile
   backend/                 Fastify API, PostgreSQL access, migrations, and tests
   frontend/                React app, styles, and Vite configuration
   docs/screenshots/         UI screenshots used in this README
