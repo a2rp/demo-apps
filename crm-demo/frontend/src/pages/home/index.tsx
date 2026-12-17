@@ -18,36 +18,100 @@ const technologyGroups = [
     description: "The interface you use",
     mark: "UI",
     technologies: [
-      "React",
-      "TypeScript",
-      "Vite",
-      "React Router",
-      "CSS Modules",
+      {
+        name: "React",
+        description: "Builds the interface from reusable UI components.",
+      },
+      {
+        name: "TypeScript",
+        description: "Adds types that help catch mistakes before runtime.",
+      },
+      {
+        name: "Vite",
+        description:
+          "Runs the fast development server and bundles production files.",
+      },
+      {
+        name: "React Router",
+        description: "Connects URLs to the right screens in the app.",
+      },
+      {
+        name: "CSS Modules",
+        description: "Keeps component styles scoped to avoid name clashes.",
+      },
     ],
   },
   {
     title: "Backend",
     description: "API and application logic",
     mark: "API",
-    technologies: ["Node.js", "Fastify", "REST API"],
+    technologies: [
+      { name: "Node.js", description: "Runs JavaScript code on the server." },
+      {
+        name: "Fastify",
+        description:
+          "Handles HTTP requests with a lightweight Node.js framework.",
+      },
+      {
+        name: "REST API",
+        description:
+          "Lets the frontend exchange data with the backend over HTTP.",
+      },
+    ],
   },
   {
     title: "Database",
     description: "Persistent contact data",
     mark: "DB",
-    technologies: ["PostgreSQL", "Raw SQL", "SQL Migrations", "node-postgres"],
+    technologies: [
+      {
+        name: "PostgreSQL",
+        description: "Stores contact data in a reliable relational database.",
+      },
+      {
+        name: "Raw SQL",
+        description: "Uses direct SQL queries to read and change records.",
+      },
+      {
+        name: "SQL Migrations",
+        description: "Tracks database structure changes in versioned files.",
+      },
+      {
+        name: "node-postgres",
+        description: "Connects the Node.js backend to PostgreSQL.",
+      },
+    ],
   },
   {
     title: "Quality",
     description: "Checks that keep it reliable",
     mark: "QA",
-    technologies: ["Vitest", "ESLint", "Prettier"],
+    technologies: [
+      { name: "Vitest", description: "Runs fast tests for application code." },
+      {
+        name: "ESLint",
+        description: "Finds common errors and inconsistent code patterns.",
+      },
+      {
+        name: "Prettier",
+        description: "Formats files consistently across the project.",
+      },
+    ],
   },
   {
     title: "Project setup",
     description: "One repo, two workspaces",
     mark: "DEV",
-    technologies: ["npm Workspaces", "Sonner"],
+    technologies: [
+      {
+        name: "npm Workspaces",
+        description: "Keeps frontend and backend packages in one repository.",
+      },
+      {
+        name: "Sonner",
+        description: "Shows toast notifications for actions and errors.",
+      },
+    ],
   },
 ];
 
@@ -445,11 +509,16 @@ const Home = () => {
                 </div>
                 <ul className={styles.techList}>
                   {group.technologies.map((technology, technologyIndex) => (
-                    <li className={styles.techBadge} key={technology}>
+                    <li
+                      aria-label={`${technology.name}: ${technology.description}`}
+                      className={styles.techBadge}
+                      data-description={technology.description}
+                      key={technology.name}
+                    >
                       <span className={styles.techBadgeDot} aria-hidden="true">
                         {technologyIndex === 0 ? "✦" : "+"}
                       </span>
-                      {technology}
+                      {technology.name}
                     </li>
                   ))}
                 </ul>
