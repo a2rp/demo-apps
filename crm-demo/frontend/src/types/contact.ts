@@ -11,3 +11,17 @@ export interface CreateContactInput {
     email: string;
     phone?: string;
 }
+
+export type UpdateContactInput = CreateContactInput;
+
+export interface ContactPagination {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+}
+
+export interface ContactListResponse {
+    data: Contact[];
+    pagination: ContactPagination;
+}
