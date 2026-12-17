@@ -2,6 +2,17 @@
 
 A small, working full-stack contacts app. It demonstrates a TypeScript monorepo with a React interface, a Fastify REST API, and PostgreSQL persistence using raw SQL and migrations.
 
+## Features
+
+- List contacts with name, email, and optional phone number.
+- Create and edit contacts in accessible dialogs.
+- View a contact's details and creation date.
+- Confirm before deleting a contact.
+- Navigate paginated results and choose the number of rows per page.
+- Show success and error feedback with Sonner notifications.
+- Browse short descriptions of the technologies used in the app.
+- Keep data in PostgreSQL through the Fastify API.
+
 ## App screenshots
 
 The screenshots below show the React app's main page and its key interactions.
@@ -43,17 +54,6 @@ The table supports changing page size and moving between result pages.
 ### Unknown route
 
 ![Not found page](docs/screenshots/not-found.png)
-
-## Features
-
-- List contacts with name, email, and optional phone number.
-- Create and edit contacts in accessible dialogs.
-- View a contact's details and creation date.
-- Confirm before deleting a contact.
-- Navigate paginated results and choose the number of rows per page.
-- Show success and error feedback with Sonner notifications.
-- Browse short descriptions of the technologies used in the app.
-- Keep data in PostgreSQL through the Fastify API.
 
 ## Technology stack
 
@@ -166,6 +166,16 @@ To check the API directly, open `http://127.0.0.1:3000/health`. It should return
 
 The app keeps its data in PostgreSQL, so contacts remain after restarting the browser or development server.
 
+## API
+
+| Method   | Path                | Description                                                       |
+| -------- | ------------------- | ----------------------------------------------------------------- |
+| `GET`    | `/health`           | Check that the API is available.                                  |
+| `GET`    | `/api/contacts`     | List contacts. Supports pagination query parameters.              |
+| `POST`   | `/api/contacts`     | Create a contact. Name and email are required; phone is optional. |
+| `PATCH`  | `/api/contacts/:id` | Update a contact.                                                 |
+| `DELETE` | `/api/contacts/:id` | Delete a contact.                                                 |
+
 ## Quality checks
 
 Run these from the `crm-demo` project folder:
@@ -187,16 +197,6 @@ The build compiles the frontend and backend. Lint checks code style. Vitest runs
 - If port `3000` or `5173` is already in use, stop the other process or change the relevant development server port.
 - The health endpoint can respond even when PostgreSQL is unavailable. A successful health check alone does not confirm that contact queries can reach the database.
 
-## API
-
-| Method   | Path                | Description                                                       |
-| -------- | ------------------- | ----------------------------------------------------------------- |
-| `GET`    | `/health`           | Check that the API is available.                                  |
-| `GET`    | `/api/contacts`     | List contacts. Supports pagination query parameters.              |
-| `POST`   | `/api/contacts`     | Create a contact. Name and email are required; phone is optional. |
-| `PATCH`  | `/api/contacts/:id` | Update a contact.                                                 |
-| `DELETE` | `/api/contacts/:id` | Delete a contact.                                                 |
-
 ## Project layout
 
 ```text
@@ -208,5 +208,7 @@ crm-demo/
   docs/screenshots/         UI screenshots used in this README
   README.md
 ```
+
+## Scope
 
 This is a focused demo of the selected technologies and a basic contacts workflow. Authentication, role-based access, and larger CRM modules are outside its scope.
