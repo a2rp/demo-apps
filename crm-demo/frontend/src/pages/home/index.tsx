@@ -91,6 +91,7 @@ const Home = () => {
   const [error, setError] = useState("");
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingContact, setEditingContact] = useState<Contact | null>(null);
+  const [viewingContact, setViewingContact] = useState<Contact | null>(null);
   const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
   const [form, setForm] = useState<CreateContactInput>(emptyForm);
 
@@ -129,7 +130,7 @@ const Home = () => {
   }, [page, refreshKey]);
 
   useEffect(() => {
-    if (!modalMode && !contactToDelete) {
+    if (!modalMode && !contactToDelete && !viewingContact) {
       return;
     }
 
@@ -138,12 +139,13 @@ const Home = () => {
         setModalMode(null);
         setEditingContact(null);
         setContactToDelete(null);
+        setViewingContact(null);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [contactToDelete, isDeleting, isSaving, modalMode]);
+  }, [contactToDelete, isDeleting, isSaving, modalMode, viewingContact]);
 
   const openCreateModal = () => {
     setForm(emptyForm);
@@ -319,6 +321,18 @@ const Home = () => {
                       </td>
                       <td>
                         <div className={styles.rowActions}>
+                          <button
+                            aria-label={`View ${contact.name}`}
+                            className={styles.iconButton}
+                            onClick={() => setViewingContact(contact)}
+                            title="View contact details"
+                            type="button"
+                          >
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                              <circle cx="12" cy="12" r="3" />
+                            </svg>
+                          </button>
                           <button
                             aria-label={`Edit ${contact.name}`}
                             className={styles.iconButton}
@@ -547,6 +561,72 @@ const Home = () => {
                 </button>
               </div>
             </form>
+          </section>
+        </div>
+      )}
+
+      {viewingContact && (
+        <div
+          className={styles.modalOverlay}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setViewingContact(null);
+          }}
+        >
+          <section
+            aria-labelledby="view-contact-title"
+            aria-modal="true"
+            className={styles.contactModal}
+            role="dialog"
+          >
+            <div className={styles.modalHeader}>
+              <div>
+                <p className={styles.eyebrow}>Contact details</p>
+                <h2 id="view-contact-title">{viewingContact.name}</h2>
+              </div>
+              <button
+                aria-label="Close contact details"
+                className={styles.closeButton}
+                onClick={() => setViewingContact(null)}
+                type="button"
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+            <dl className={styles.contactInfo}>
+              <div>
+                <dt>Email</dt>
+                <dd>
+                  <a href={`mailto:${viewingContact.email}`}>
+                    {viewingContact.email}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt>Phone</dt>
+                <dd>
+                  {viewingContact.phone ? (
+                    <a href={`tel:${viewingContact.phone}`}>
+                      {viewingContact.phone}
+                    </a>
+                  ) : (
+                    <span className={styles.muted}>Not provided</span>
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>Added</dt>
+                <dd>{new Date(viewingContact.created_at).toLocaleString()}</dd>
+              </div>
+            </dl>
+            <div className={styles.modalActions}>
+              <button
+                className={styles.secondaryButton}
+                onClick={() => setViewingContact(null)}
+                type="button"
+              >
+                Close
+              </button>
+            </div>
           </section>
         </div>
       )}
