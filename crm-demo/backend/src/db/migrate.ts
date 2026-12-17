@@ -24,7 +24,10 @@ export const runMigrations = async (): Promise<number> => {
   for (const filename of migrationFiles) {
     if (appliedFiles.has(filename)) continue;
 
-    const sql = await readFile(resolve(migrationsDirectory, filename), 'utf8');
+    const sql = (await readFile(resolve(migrationsDirectory, filename), 'utf8')).replace(
+      /^\uFEFF/,
+      '',
+    );
     const client = await pool.connect();
 
     try {
