@@ -83,10 +83,3 @@ a {
 .app-main {
     flex: 1;
 }
-
-.route-loading {
-    width: min(1120px, calc(100% - 40px));
-    margin: 80px auto;
-    color: #aaa;
-    text-align: center;
-}
