@@ -12,6 +12,45 @@ import type { Contact, CreateContactInput } from "../../types/contact";
 
 const PAGE_SIZE = 10;
 
+const technologyGroups = [
+  {
+    title: "Frontend",
+    description: "The interface you use",
+    mark: "UI",
+    technologies: [
+      "React",
+      "TypeScript",
+      "Vite",
+      "React Router",
+      "CSS Modules",
+    ],
+  },
+  {
+    title: "Backend",
+    description: "API and application logic",
+    mark: "API",
+    technologies: ["Node.js", "Fastify", "REST API"],
+  },
+  {
+    title: "Database",
+    description: "Persistent contact data",
+    mark: "DB",
+    technologies: ["PostgreSQL", "Raw SQL", "SQL Migrations", "node-postgres"],
+  },
+  {
+    title: "Quality",
+    description: "Checks that keep it reliable",
+    mark: "QA",
+    technologies: ["Vitest", "ESLint", "Prettier"],
+  },
+  {
+    title: "Project setup",
+    description: "One repo, two workspaces",
+    mark: "DEV",
+    technologies: ["npm Workspaces", "Sonner"],
+  },
+];
+
 const emptyForm: CreateContactInput = {
   name: "",
   email: "",
@@ -360,6 +399,50 @@ const Home = () => {
             )}
           </>
         )}
+
+        <section
+          className={styles.techStack}
+          aria-labelledby="tech-stack-title"
+        >
+          <div className={styles.techStackHeader}>
+            <div>
+              <p className={styles.techStackEyebrow}>Under the hood</p>
+              <h2 id="tech-stack-title">Built with a modern stack</h2>
+              <p className={styles.techStackDescription}>
+                A simple contacts app, connected from interface to database.
+              </p>
+            </div>
+            <span className={styles.stackCount}>
+              FULL STACK <span>05</span>
+            </span>
+          </div>
+
+          <div className={styles.techGrid}>
+            {technologyGroups.map((group) => (
+              <article className={styles.techCard} key={group.title}>
+                <div className={styles.techCardHeader}>
+                  <span className={styles.techCardMark} aria-hidden="true">
+                    {group.mark}
+                  </span>
+                  <div>
+                    <h3>{group.title}</h3>
+                    <p>{group.description}</p>
+                  </div>
+                </div>
+                <ul className={styles.techList}>
+                  {group.technologies.map((technology, technologyIndex) => (
+                    <li className={styles.techBadge} key={technology}>
+                      <span className={styles.techBadgeDot} aria-hidden="true">
+                        {technologyIndex === 0 ? "✦" : "+"}
+                      </span>
+                      {technology}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
       </section>
 
       {modalMode && (
