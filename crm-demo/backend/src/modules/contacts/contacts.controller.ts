@@ -1,15 +1,12 @@
-﻿import type { FastifyReply, FastifyRequest } from "fastify";
+﻿import type { FastifyReply, FastifyRequest } from 'fastify';
 import {
   createContact as createContactService,
   DuplicateContactEmailError,
   listContacts as listContactsService,
-} from "./contacts.service.js";
-import type { CreateContactInput } from "./contacts.schema.js";
+} from './contacts.service.js';
+import type { CreateContactInput } from './contacts.schema.js';
 
-export const getContacts = async (
-  _request: FastifyRequest,
-  reply: FastifyReply,
-) => {
+export const getContacts = async (_request: FastifyRequest, reply: FastifyReply) => {
   const contacts = await listContactsService();
   return reply.send({ data: contacts });
 };

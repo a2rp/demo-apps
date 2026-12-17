@@ -1,7 +1,7 @@
-﻿import { pool } from "../../db/pool.js";
-import type { ContactRecord, CreateContactInput } from "./contacts.schema.js";
+﻿import { pool } from '../../db/pool.js';
+import type { ContactRecord, CreateContactInput } from './contacts.schema.js';
 
-const contactColumns = "id, name, email, phone, created_at";
+const contactColumns = 'id, name, email, phone, created_at';
 
 export const listContacts = async (): Promise<ContactRecord[]> => {
   const result = await pool.query<ContactRecord>(
@@ -11,9 +11,7 @@ export const listContacts = async (): Promise<ContactRecord[]> => {
   return result.rows;
 };
 
-export const createContact = async (
-  input: CreateContactInput,
-): Promise<ContactRecord> => {
+export const createContact = async (input: CreateContactInput): Promise<ContactRecord> => {
   const result = await pool.query<ContactRecord>(
     `INSERT INTO contacts (name, email, phone)
      VALUES ($1, $2, $3)
@@ -23,7 +21,7 @@ export const createContact = async (
 
   const contact = result.rows[0];
   if (!contact) {
-    throw new Error("Contact insert did not return a row.");
+    throw new Error('Contact insert did not return a row.');
   }
 
   return contact;

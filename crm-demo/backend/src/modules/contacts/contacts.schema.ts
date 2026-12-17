@@ -1,4 +1,4 @@
-﻿import type { FastifySchema } from "fastify";
+﻿import type { FastifySchema } from 'fastify';
 
 export interface CreateContactInput {
   name: string;
@@ -16,13 +16,13 @@ export interface ContactRecord {
 
 export const createContactSchema: FastifySchema = {
   body: {
-    type: "object",
+    type: 'object',
     additionalProperties: false,
-    required: ["name", "email"],
+    required: ['name', 'email'],
     properties: {
-      name: { type: "string", minLength: 1, maxLength: 120 },
-      email: { type: "string", format: "email", maxLength: 254 },
-      phone: { type: "string", maxLength: 40 },
+      name: { type: 'string', minLength: 1, maxLength: 120 },
+      email: { type: 'string', format: 'email', maxLength: 254 },
+      phone: { type: 'string', maxLength: 40 },
     },
   },
 };

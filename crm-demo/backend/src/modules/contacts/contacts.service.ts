@@ -1,21 +1,19 @@
 ﻿import {
   createContact as insertContact,
   listContacts as selectContacts,
-} from "./contacts.repository.js";
-import type { ContactRecord, CreateContactInput } from "./contacts.schema.js";
+} from './contacts.repository.js';
+import type { ContactRecord, CreateContactInput } from './contacts.schema.js';
 
 export class DuplicateContactEmailError extends Error {
   constructor() {
-    super("A contact with this email already exists.");
-    this.name = "DuplicateContactEmailError";
+    super('A contact with this email already exists.');
+    this.name = 'DuplicateContactEmailError';
   }
 }
 
 export const listContacts = (): Promise<ContactRecord[]> => selectContacts();
 
-export const createContact = async (
-  input: CreateContactInput,
-): Promise<ContactRecord> => {
+export const createContact = async (input: CreateContactInput): Promise<ContactRecord> => {
   try {
     return await insertContact({
       ...input,
@@ -24,12 +22,7 @@ export const createContact = async (
       phone: input.phone?.trim(),
     });
   } catch (error) {
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "23505"
-    ) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === '23505') {
       throw new DuplicateContactEmailError();
     }
 
