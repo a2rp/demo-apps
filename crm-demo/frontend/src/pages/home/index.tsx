@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { toast } from "sonner";
 import styles from "./styles.module.css";
 import {
   createContact,
@@ -49,8 +50,6 @@ const Home = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState("");
-  const [formError, setFormError] = useState("");
-  const [notice, setNotice] = useState("");
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [editingContact, setEditingContact] = useState<Contact | null>(null);
   const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
@@ -70,11 +69,12 @@ const Home = () => {
         }
       } catch (requestError) {
         if (isCurrentRequest) {
-          setError(
+          const message =
             requestError instanceof Error
               ? requestError.message
-              : "Could not load contacts.",
-          );
+              : "Could not load contacts.";
+          setError(message);
+          toast.error(message);
         }
       } finally {
         if (isCurrentRequest) {
@@ -109,7 +109,6 @@ const Home = () => {
   const openCreateModal = () => {
     setForm(emptyForm);
     setEditingContact(null);
-    setFormError("");
     setModalMode("create");
   };
 
@@ -120,7 +119,6 @@ const Home = () => {
       phone: contact.phone ?? "",
     });
     setEditingContact(contact);
-    setFormError("");
     setModalMode("edit");
   };
 
@@ -130,13 +128,10 @@ const Home = () => {
     }
     setModalMode(null);
     setEditingContact(null);
-    setFormError("");
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setFormError("");
-    setNotice("");
     setIsSaving(true);
 
     const input = {
@@ -148,10 +143,10 @@ const Home = () => {
     try {
       if (modalMode === "edit" && editingContact) {
         const contact = await updateContact(editingContact.id, input);
-        setNotice(`${contact.name} was updated.`);
+        toast.success(`${contact.name} was updated.`);
       } else {
         const contact = await createContact(input);
-        setNotice(`${contact.name} was added to your contacts.`);
+        toast.success(`${contact.name} was added to your contacts.`);
         setPage(1);
       }
 
@@ -161,7 +156,7 @@ const Home = () => {
       setIsLoading(true);
       setRefreshKey((currentKey) => currentKey + 1);
     } catch (requestError) {
-      setFormError(
+      toast.error(
         requestError instanceof Error
           ? requestError.message
           : "Could not save the contact.",
@@ -177,12 +172,10 @@ const Home = () => {
     }
 
     setIsDeleting(true);
-    setError("");
-    setNotice("");
 
     try {
       await deleteContact(contactToDelete.id);
-      setNotice(`${contactToDelete.name} was deleted.`);
+      toast.success(`${contactToDelete.name} was deleted.`);
       setContactToDelete(null);
       setIsLoading(true);
 
@@ -192,7 +185,7 @@ const Home = () => {
         setRefreshKey((currentKey) => currentKey + 1);
       }
     } catch (requestError) {
-      setError(
+      toast.error(
         requestError instanceof Error
           ? requestError.message
           : "Could not delete contact.",
@@ -241,23 +234,12 @@ const Home = () => {
           </button>
         </div>
 
-        {notice && (
-          <p className={styles.notice} role="status">
-            {notice}
-          </p>
-        )}
-        {error && (
-          <p className={styles.errorMessage} role="alert">
-            {error}
-          </p>
-        )}
-
         {isLoading ? (
           <p className={styles.listState} role="status">
             Loading contacts...
           </p>
         ) : error && contacts.length === 0 ? (
-          <p className={styles.listState}>Contacts could not be loaded.</p>
+          <p className={styles.listState}>{error}</p>
         ) : contacts.length === 0 ? (
           <p className={styles.listState}>
             No contacts yet. Add one to get started.
@@ -460,11 +442,6 @@ const Home = () => {
                   value={form.phone ?? ""}
                 />
               </label>
-              {formError && (
-                <p className={styles.errorMessage} role="alert">
-                  {formError}
-                </p>
-              )}
               <div className={styles.modalActions}>
                 <button
                   className={styles.secondaryButton}
