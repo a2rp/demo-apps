@@ -3,6 +3,10 @@
     border-top: 1px solid #292929;
     background: #0b0c0c;
 
+    @media (max-width: 600px) {
+        margin-top: 48px;
+    }
+
     .inner {
         display: flex;
         width: min(1120px, calc(100% - 40px));
@@ -13,6 +17,15 @@
         margin: 0 auto;
         color: #909090;
         font-size: 0.82rem;
+
+        @media (max-width: 600px) {
+            width: calc(100% - 28px);
+            min-height: 96px;
+            align-items: flex-start;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+        }
 
         .brand {
             display: grid;
@@ -31,21 +44,8 @@
         p {
             margin: 0;
             text-align: right;
-        }
-    }
 
-    @media (max-width: 600px) {
-        margin-top: 48px;
-
-        .inner {
-            width: calc(100% - 28px);
-            min-height: 96px;
-            align-items: flex-start;
-            flex-direction: column;
-            justify-content: center;
-            gap: 10px;
-
-            p {
+            @media (max-width: 600px) {
                 text-align: left;
             }
         }
