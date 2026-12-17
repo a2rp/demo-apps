@@ -57,13 +57,44 @@ The table supports changing page size and moving between result pages.
 
 ## Technology stack
 
-| Area     | Technologies                                                     |
-| -------- | ---------------------------------------------------------------- |
-| Frontend | React, TypeScript, Vite, React Router, CSS Modules               |
-| Backend  | Node.js, TypeScript, Fastify, REST API                           |
-| Database | PostgreSQL, parameterized raw SQL, SQL migrations, node-postgres |
-| Quality  | Vitest, ESLint, Prettier                                         |
-| Tooling  | npm workspaces                                                   |
+This project uses a small set of common tools. Here is what each one does in this app.
+
+### Frontend
+
+- **React** builds the contacts screen from reusable components. It keeps the UI in sync when contacts, dialogs, or pagination change.
+- **React DOM** connects the React component tree to the browser page.
+- **TypeScript** adds types to JavaScript. The frontend uses it to describe contact data, component props, and API responses, which helps catch mistakes while coding.
+- **Vite** runs the frontend development server and creates the optimized files used for a production build.
+- **React Router** maps browser URLs to screens, including the contacts page and the not-found page.
+- **CSS Modules** keep component styles scoped to their own module, which helps avoid accidental style conflicts.
+- **Sonner** displays short success and error notifications after actions such as saving or deleting a contact.
+
+### Backend and API
+
+- **Node.js** runs the backend JavaScript outside the browser.
+- **Fastify** handles HTTP requests, validates request data, and sends responses from the API.
+- **REST API** is the HTTP interface between the React app and backend. The contacts routes use `GET`, `POST`, `PATCH`, and `DELETE` requests with JSON data.
+- **Route, controller, service, and repository modules** keep API routing, request handling, application behavior, and database queries in separate parts of the backend.
+- **dotenv** loads local settings such as `DATABASE_URL` from the private `backend/.env` file.
+- **tsx** runs the TypeScript backend directly during development and migration commands.
+
+### Database
+
+- **PostgreSQL** stores contacts in a relational database so the data remains available after the app restarts.
+- **Raw SQL** makes the database queries explicit. The app uses parameterized queries so contact values are passed separately from SQL commands.
+- **SQL migrations** create and update the database schema in a numbered, repeatable order.
+- **node-postgres (`pg`)** is the Node.js driver used to connect to PostgreSQL and run SQL queries.
+
+### Testing and code quality
+
+- **Vitest** runs backend tests, including Fastify route tests.
+- **ESLint** checks TypeScript and JavaScript code for common errors and project rules.
+- **Prettier** checks and formats backend source files and documentation.
+- **TypeScript compiler** checks types and builds the frontend and backend into runnable output.
+
+### Project tooling
+
+- **npm workspaces** keep the frontend and backend in one repository while letting the root scripts install dependencies and run checks for both apps.
 
 ## Requirements
 
