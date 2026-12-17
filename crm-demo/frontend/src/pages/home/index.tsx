@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import "./styles.module.css";
+import styles from "./styles.module.css";
 import { createContact, getContacts } from "../../services/contacts";
 import type { Contact, CreateContactInput } from "../../types/contact";
 
@@ -77,20 +77,22 @@ const Home = () => {
     };
 
     return (
-        <div className="contacts-page">
-            <section className="contacts-intro" aria-labelledby="page-title">
-                <p className="eyebrow">CRM demo</p>
+        <div className={styles.contactsPage}>
+            <section className={styles.contactsIntro} aria-labelledby="page-title">
+                <p className={styles.eyebrow}>CRM demo</p>
                 <h1 id="page-title">Contacts</h1>
-                <p>Keep a simple list of people and their contact details.</p>
+                <p className={styles.description}>
+                    Keep a simple list of people and their contact details.
+                </p>
             </section>
 
-            <section className="contact-form-card" aria-labelledby="form-title">
-                <div>
+            <section className={styles.contactFormCard} aria-labelledby="form-title">
+                <div className={styles.formHeading}>
                     <h2 id="form-title">Add a contact</h2>
                     <p>Name and email are required.</p>
                 </div>
 
-                <form className="contact-form" onSubmit={handleSubmit}>
+                <form className={styles.contactForm} onSubmit={handleSubmit}>
                     <label>
                         Name
                         <input
@@ -145,16 +147,20 @@ const Home = () => {
                     </button>
                 </form>
 
-                {error && <p className="form-message form-error" role="alert">{error}</p>}
+                {error && (
+                    <p className={`${styles.formMessage} ${styles.formError}`} role="alert">
+                        {error}
+                    </p>
+                )}
                 {notice && (
-                    <p className="form-message form-success" role="status">
+                    <p className={`${styles.formMessage} ${styles.formSuccess}`} role="status">
                         {notice}
                     </p>
                 )}
             </section>
 
-            <section className="contacts-list-section" aria-labelledby="contacts-title">
-                <div className="section-heading">
+            <section className={styles.contactsListSection} aria-labelledby="contacts-title">
+                <div className={styles.sectionHeading}>
                     <div>
                         <h2 id="contacts-title">Your contacts</h2>
                         <p>{contacts.length} total</p>
@@ -162,19 +168,19 @@ const Home = () => {
                 </div>
 
                 {isLoading ? (
-                    <p className="list-state" role="status">Loading contacts...</p>
+                    <p className={styles.listState} role="status">Loading contacts...</p>
                 ) : error && contacts.length === 0 ? (
-                    <p className="list-state">Contacts could not be loaded.</p>
+                    <p className={styles.listState}>Contacts could not be loaded.</p>
                 ) : contacts.length === 0 ? (
-                    <p className="list-state">No contacts yet. Add one above to get started.</p>
+                    <p className={styles.listState}>No contacts yet. Add one above to get started.</p>
                 ) : (
-                    <ul className="contact-list">
+                    <ul className={styles.contactList}>
                         {contacts.map((contact) => (
-                            <li className="contact-card" key={contact.id}>
-                                <div className="contact-avatar" aria-hidden="true">
+                            <li className={styles.contactCard} key={contact.id}>
+                                <div className={styles.contactAvatar} aria-hidden="true">
                                     {contact.name.charAt(0).toUpperCase()}
                                 </div>
-                                <div className="contact-details">
+                                <div className={styles.contactDetails}>
                                     <h3>{contact.name}</h3>
                                     <a href={`mailto:${contact.email}`}>{contact.email}</a>
                                     {contact.phone && <p>{contact.phone}</p>}
