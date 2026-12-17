@@ -725,6 +725,16 @@ const Home = () => {
               >
                 Close
               </button>
+              <button
+                className={styles.addContactButton}
+                onClick={() => {
+                  setViewingContact(null);
+                  openEditModal(viewingContact);
+                }}
+                type="button"
+              >
+                Edit contact
+              </button>
             </div>
           </section>
         </div>
