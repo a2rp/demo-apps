@@ -1,197 +1,541 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import styles from "./styles.module.css";
-import { createContact, getContacts } from "../../services/contacts";
+import {
+  createContact,
+  deleteContact,
+  getContactsPage,
+  updateContact,
+} from "../../services/contacts";
 import type { Contact, CreateContactInput } from "../../types/contact";
 
+const PAGE_SIZE = 10;
+
 const emptyForm: CreateContactInput = {
-    name: "",
-    email: "",
-    phone: "",
+  name: "",
+  email: "",
+  phone: "",
+};
+
+const getPageItems = (
+  currentPage: number,
+  totalPages: number,
+): Array<number | "ellipsis"> => {
+  const pages = Array.from(
+    { length: totalPages },
+    (_, index) => index + 1,
+  ).filter(
+    (page) =>
+      page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1,
+  );
+
+  return pages.reduce<Array<number | "ellipsis">>((items, page, index) => {
+    const previousPage = pages[index - 1];
+    if (previousPage && page - previousPage > 1) {
+      items.push("ellipsis");
+    }
+    items.push(page);
+    return items;
+  }, []);
 };
 
 const Home = () => {
-    const [contacts, setContacts] = useState<Contact[]>([]);
-    const [form, setForm] = useState<CreateContactInput>(emptyForm);
-    const [isLoading, setIsLoading] = useState(true);
-    const [isSaving, setIsSaving] = useState(false);
-    const [error, setError] = useState("");
-    const [notice, setNotice] = useState("");
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
+  const [editingContact, setEditingContact] = useState<Contact | null>(null);
+  const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
+  const [form, setForm] = useState<CreateContactInput>(emptyForm);
 
-    useEffect(() => {
-        let isMounted = true;
+  useEffect(() => {
+    let isCurrentRequest = true;
 
-        const loadContacts = async () => {
-            try {
-                const result = await getContacts();
-                if (isMounted) {
-                    setContacts(result);
-                }
-            } catch (requestError) {
-                if (isMounted) {
-                    setError(
-                        requestError instanceof Error
-                            ? requestError.message
-                            : "Could not load contacts.",
-                    );
-                }
-            } finally {
-                if (isMounted) {
-                    setIsLoading(false);
-                }
-            }
-        };
-
-        void loadContacts();
-
-        return () => {
-            isMounted = false;
-        };
-    }, []);
-
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        setError("");
-        setNotice("");
-        setIsSaving(true);
-
-        try {
-            const contact = await createContact({
-                name: form.name.trim(),
-                email: form.email.trim(),
-                phone: form.phone?.trim() || undefined,
-            });
-
-            setContacts((currentContacts) => [contact, ...currentContacts]);
-            setForm(emptyForm);
-            setNotice(`${contact.name} was added to your contacts.`);
-        } catch (requestError) {
-            setError(
-                requestError instanceof Error
-                    ? requestError.message
-                    : "Could not create the contact.",
-            );
-        } finally {
-            setIsSaving(false);
+    const loadContacts = async () => {
+      try {
+        const result = await getContactsPage(page, PAGE_SIZE);
+        if (isCurrentRequest) {
+          setError("");
+          setContacts(result.data);
+          setTotal(result.pagination.total);
+          setTotalPages(result.pagination.totalPages);
         }
+      } catch (requestError) {
+        if (isCurrentRequest) {
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Could not load contacts.",
+          );
+        }
+      } finally {
+        if (isCurrentRequest) {
+          setIsLoading(false);
+        }
+      }
     };
 
-    return (
-        <div className={styles.contactsPage}>
-            <section className={styles.contactsIntro} aria-labelledby="page-title">
-                <p className={styles.eyebrow}>CRM demo</p>
-                <h1 id="page-title">Contacts</h1>
-                <p className={styles.description}>
-                    Keep a simple list of people and their contact details.
-                </p>
-            </section>
+    void loadContacts();
+    return () => {
+      isCurrentRequest = false;
+    };
+  }, [page, refreshKey]);
 
-            <section className={styles.contactFormCard} aria-labelledby="form-title">
-                <div className={styles.formHeading}>
-                    <h2 id="form-title">Add a contact</h2>
-                    <p>Name and email are required.</p>
-                </div>
+  useEffect(() => {
+    if (!modalMode && !contactToDelete) {
+      return;
+    }
 
-                <form className={styles.contactForm} onSubmit={handleSubmit}>
-                    <label>
-                        Name
-                        <input
-                            autoComplete="name"
-                            name="name"
-                            onChange={(event) =>
-                                setForm((currentForm) => ({
-                                    ...currentForm,
-                                    name: event.target.value,
-                                }))
-                            }
-                            required
-                            value={form.name}
-                        />
-                    </label>
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !isSaving && !isDeleting) {
+        setModalMode(null);
+        setEditingContact(null);
+        setContactToDelete(null);
+      }
+    };
 
-                    <label>
-                        Email
-                        <input
-                            autoComplete="email"
-                            name="email"
-                            onChange={(event) =>
-                                setForm((currentForm) => ({
-                                    ...currentForm,
-                                    email: event.target.value,
-                                }))
-                            }
-                            required
-                            type="email"
-                            value={form.email}
-                        />
-                    </label>
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [contactToDelete, isDeleting, isSaving, modalMode]);
 
-                    <label>
-                        Phone <span>(optional)</span>
-                        <input
-                            autoComplete="tel"
-                            name="phone"
-                            onChange={(event) =>
-                                setForm((currentForm) => ({
-                                    ...currentForm,
-                                    phone: event.target.value,
-                                }))
-                            }
-                            type="tel"
-                            value={form.phone ?? ""}
-                        />
-                    </label>
+  const openCreateModal = () => {
+    setForm(emptyForm);
+    setEditingContact(null);
+    setFormError("");
+    setModalMode("create");
+  };
 
-                    <button disabled={isSaving} type="submit">
-                        {isSaving ? "Saving..." : "Add contact"}
-                    </button>
-                </form>
+  const openEditModal = (contact: Contact) => {
+    setForm({
+      name: contact.name,
+      email: contact.email,
+      phone: contact.phone ?? "",
+    });
+    setEditingContact(contact);
+    setFormError("");
+    setModalMode("edit");
+  };
 
-                {error && (
-                    <p className={`${styles.formMessage} ${styles.formError}`} role="alert">
-                        {error}
-                    </p>
-                )}
-                {notice && (
-                    <p className={`${styles.formMessage} ${styles.formSuccess}`} role="status">
-                        {notice}
-                    </p>
-                )}
-            </section>
+  const closeFormModal = () => {
+    if (isSaving) {
+      return;
+    }
+    setModalMode(null);
+    setEditingContact(null);
+    setFormError("");
+  };
 
-            <section className={styles.contactsListSection} aria-labelledby="contacts-title">
-                <div className={styles.sectionHeading}>
-                    <div>
-                        <h2 id="contacts-title">Your contacts</h2>
-                        <p>{contacts.length} total</p>
-                    </div>
-                </div>
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setFormError("");
+    setNotice("");
+    setIsSaving(true);
 
-                {isLoading ? (
-                    <p className={styles.listState} role="status">Loading contacts...</p>
-                ) : error && contacts.length === 0 ? (
-                    <p className={styles.listState}>Contacts could not be loaded.</p>
-                ) : contacts.length === 0 ? (
-                    <p className={styles.listState}>No contacts yet. Add one above to get started.</p>
-                ) : (
-                    <ul className={styles.contactList}>
-                        {contacts.map((contact) => (
-                            <li className={styles.contactCard} key={contact.id}>
-                                <div className={styles.contactAvatar} aria-hidden="true">
-                                    {contact.name.charAt(0).toUpperCase()}
-                                </div>
-                                <div className={styles.contactDetails}>
-                                    <h3>{contact.name}</h3>
-                                    <a href={`mailto:${contact.email}`}>{contact.email}</a>
-                                    {contact.phone && <p>{contact.phone}</p>}
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </section>
+    const input = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone?.trim() || undefined,
+    };
+
+    try {
+      if (modalMode === "edit" && editingContact) {
+        const contact = await updateContact(editingContact.id, input);
+        setNotice(`${contact.name} was updated.`);
+      } else {
+        const contact = await createContact(input);
+        setNotice(`${contact.name} was added to your contacts.`);
+        setPage(1);
+      }
+
+      setModalMode(null);
+      setEditingContact(null);
+      setForm(emptyForm);
+      setIsLoading(true);
+      setRefreshKey((currentKey) => currentKey + 1);
+    } catch (requestError) {
+      setFormError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Could not save the contact.",
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!contactToDelete) {
+      return;
+    }
+
+    setIsDeleting(true);
+    setError("");
+    setNotice("");
+
+    try {
+      await deleteContact(contactToDelete.id);
+      setNotice(`${contactToDelete.name} was deleted.`);
+      setContactToDelete(null);
+      setIsLoading(true);
+
+      if (contacts.length === 1 && page > 1) {
+        setPage((currentPage) => currentPage - 1);
+      } else {
+        setRefreshKey((currentKey) => currentKey + 1);
+      }
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Could not delete contact.",
+      );
+      setContactToDelete(null);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const goToPage = (nextPage: number) => {
+    setIsLoading(true);
+    setPage(nextPage);
+  };
+
+  const pageItems = getPageItems(page, totalPages);
+
+  return (
+    <div className={styles.contactsPage}>
+      <section className={styles.contactsIntro} aria-labelledby="page-title">
+        <p className={styles.eyebrow}>CRM demo</p>
+        <h1 id="page-title">Contacts</h1>
+        <p className={styles.description}>
+          Keep a simple list of people and their contact details.
+        </p>
+      </section>
+
+      <section
+        className={styles.contactsListSection}
+        aria-labelledby="contacts-title"
+      >
+        <div className={styles.sectionHeading}>
+          <div>
+            <h2 id="contacts-title">Your contacts</h2>
+            <p>
+              {total} {total === 1 ? "contact" : "contacts"}
+            </p>
+          </div>
+          <button
+            className={styles.addContactButton}
+            onClick={openCreateModal}
+            type="button"
+          >
+            <span aria-hidden="true">+</span>
+            Add contact
+          </button>
         </div>
-    );
+
+        {notice && (
+          <p className={styles.notice} role="status">
+            {notice}
+          </p>
+        )}
+        {error && (
+          <p className={styles.errorMessage} role="alert">
+            {error}
+          </p>
+        )}
+
+        {isLoading ? (
+          <p className={styles.listState} role="status">
+            Loading contacts...
+          </p>
+        ) : error && contacts.length === 0 ? (
+          <p className={styles.listState}>Contacts could not be loaded.</p>
+        ) : contacts.length === 0 ? (
+          <p className={styles.listState}>
+            No contacts yet. Add one to get started.
+          </p>
+        ) : (
+          <>
+            <div className={styles.tableWrap}>
+              <table className={styles.contactsTable}>
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {contacts.map((contact) => (
+                    <tr key={contact.id}>
+                      <td>
+                        <div className={styles.contactName}>
+                          <span
+                            className={styles.contactAvatar}
+                            aria-hidden="true"
+                          >
+                            {contact.name.charAt(0).toUpperCase()}
+                          </span>
+                          <span>{contact.name}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                      </td>
+                      <td>
+                        {contact.phone || (
+                          <span className={styles.muted}>Not provided</span>
+                        )}
+                      </td>
+                      <td>
+                        <div className={styles.rowActions}>
+                          <button
+                            aria-label={`Edit ${contact.name}`}
+                            className={styles.iconButton}
+                            onClick={() => openEditModal(contact)}
+                            title="Edit contact"
+                            type="button"
+                          >
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                              <path d="M12 20h9" />
+                              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                            </svg>
+                          </button>
+                          <button
+                            aria-label={`Delete ${contact.name}`}
+                            className={`${styles.iconButton} ${styles.deleteButton}`}
+                            onClick={() => setContactToDelete(contact)}
+                            title="Delete contact"
+                            type="button"
+                          >
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                              <path d="M3 6h18" />
+                              <path d="M8 6V4h8v2" />
+                              <path d="m19 6-1 14H6L5 6" />
+                              <path d="M10 11v5M14 11v5" />
+                            </svg>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {totalPages > 1 && (
+              <nav className={styles.pagination} aria-label="Contacts pages">
+                <button
+                  className={styles.pageButton}
+                  disabled={page <= 1 || isLoading}
+                  onClick={() => goToPage(page - 1)}
+                  type="button"
+                >
+                  Previous
+                </button>
+                <div className={styles.pageNumbers}>
+                  {pageItems.map((item, index) =>
+                    item === "ellipsis" ? (
+                      <span
+                        className={styles.pageEllipsis}
+                        key={`ellipsis-${index}`}
+                        aria-hidden="true"
+                      >
+                        ...
+                      </span>
+                    ) : (
+                      <button
+                        aria-current={item === page ? "page" : undefined}
+                        aria-label={`Page ${item}`}
+                        className={`${styles.pageButton} ${item === page ? styles.activePage : ""}`}
+                        key={item}
+                        onClick={() => goToPage(item)}
+                        type="button"
+                      >
+                        {item}
+                      </button>
+                    ),
+                  )}
+                </div>
+                <button
+                  className={styles.pageButton}
+                  disabled={page >= totalPages || isLoading}
+                  onClick={() => goToPage(page + 1)}
+                  type="button"
+                >
+                  Next
+                </button>
+              </nav>
+            )}
+          </>
+        )}
+      </section>
+
+      {modalMode && (
+        <div
+          className={styles.modalOverlay}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeFormModal();
+          }}
+        >
+          <section
+            aria-labelledby="contact-modal-title"
+            aria-modal="true"
+            className={styles.contactModal}
+            role="dialog"
+          >
+            <div className={styles.modalHeader}>
+              <div>
+                <p className={styles.eyebrow}>Contact details</p>
+                <h2 id="contact-modal-title">
+                  {modalMode === "edit" ? "Edit contact" : "Add a contact"}
+                </h2>
+              </div>
+              <button
+                aria-label="Close dialog"
+                className={styles.closeButton}
+                disabled={isSaving}
+                onClick={closeFormModal}
+                type="button"
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+
+            <p className={styles.modalHint}>Name and email are required.</p>
+            <form className={styles.contactForm} onSubmit={handleSubmit}>
+              <label>
+                Name
+                <input
+                  autoComplete="name"
+                  autoFocus
+                  name="name"
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      name: event.target.value,
+                    }))
+                  }
+                  required
+                  value={form.name}
+                />
+              </label>
+              <label>
+                Email
+                <input
+                  autoComplete="email"
+                  name="email"
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      email: event.target.value,
+                    }))
+                  }
+                  required
+                  type="email"
+                  value={form.email}
+                />
+              </label>
+              <label>
+                Phone <span>(optional)</span>
+                <input
+                  autoComplete="tel"
+                  name="phone"
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      phone: event.target.value,
+                    }))
+                  }
+                  type="tel"
+                  value={form.phone ?? ""}
+                />
+              </label>
+              {formError && (
+                <p className={styles.errorMessage} role="alert">
+                  {formError}
+                </p>
+              )}
+              <div className={styles.modalActions}>
+                <button
+                  className={styles.secondaryButton}
+                  disabled={isSaving}
+                  onClick={closeFormModal}
+                  type="button"
+                >
+                  Cancel
+                </button>
+                <button
+                  className={styles.addContactButton}
+                  disabled={isSaving}
+                  type="submit"
+                >
+                  {isSaving
+                    ? "Saving..."
+                    : modalMode === "edit"
+                      ? "Save changes"
+                      : "Add contact"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+
+      {contactToDelete && (
+        <div
+          className={styles.modalOverlay}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !isDeleting)
+              setContactToDelete(null);
+          }}
+        >
+          <section
+            aria-labelledby="delete-modal-title"
+            aria-modal="true"
+            className={styles.confirmDialog}
+            role="alertdialog"
+          >
+            <div className={styles.confirmIcon} aria-hidden="true">
+              !
+            </div>
+            <h2 id="delete-modal-title">Delete this contact?</h2>
+            <p>
+              <strong>{contactToDelete.name}</strong> will be permanently
+              removed from your contacts.
+            </p>
+            <div className={styles.modalActions}>
+              <button
+                className={styles.secondaryButton}
+                disabled={isDeleting}
+                onClick={() => setContactToDelete(null)}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button
+                className={styles.dangerAction}
+                disabled={isDeleting}
+                onClick={() => void handleDelete()}
+                type="button"
+              >
+                {isDeleting ? "Deleting..." : "Delete contact"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+    </div>
+  );
 };
 
 export default Home;
