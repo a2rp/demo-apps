@@ -23,6 +23,12 @@ Contact list, row actions, pagination, technology stack cards, and footer.
 
 ![CRM Demo contacts overview](docs/screenshots/contacts-overview.png)
 
+### Technology card tooltip
+
+Hover over a technology chip in the app to see a short description.
+
+![Technology card tooltip preview](docs/screenshots/technology-tooltip.png)
+
 ### Contact details
 
 ![Contact details dialog](docs/screenshots/contact-details.png)
@@ -46,10 +52,6 @@ The table supports changing page size and moving between result pages.
 | Page 1                                                                     | Page 2                                                                      |
 | -------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | ![Contacts pagination, first page](docs/screenshots/pagination-page-1.png) | ![Contacts pagination, second page](docs/screenshots/pagination-page-2.png) |
-
-### Technology descriptions
-
-![Technology description tooltip](docs/screenshots/technology-tooltip.png)
 
 ### Unknown route
 
