@@ -11,6 +11,7 @@ import {
 import type { Contact, CreateContactInput } from "../../types/contact";
 
 const PAGE_SIZE = 10;
+const PAGE_SIZE_OPTIONS = [1, 5, 10, 20];
 
 const technologyGroups = [
   {
@@ -146,6 +147,7 @@ const getPageItems = (
 const Home = () => {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -164,7 +166,7 @@ const Home = () => {
 
     const loadContacts = async () => {
       try {
-        const result = await getContactsPage(page, PAGE_SIZE);
+        const result = await getContactsPage(page, pageSize);
         if (isCurrentRequest) {
           setError("");
           setContacts(result.data);
@@ -191,7 +193,7 @@ const Home = () => {
     return () => {
       isCurrentRequest = false;
     };
-  }, [page, refreshKey]);
+  }, [page, pageSize, refreshKey]);
 
   useEffect(() => {
     if (!modalMode && !contactToDelete && !viewingContact) {
@@ -307,6 +309,8 @@ const Home = () => {
   };
 
   const pageItems = getPageItems(page, totalPages);
+  const firstItem = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const lastItem = Math.min(page * pageSize, total);
 
   return (
     <div className={styles.contactsPage}>
@@ -431,12 +435,37 @@ const Home = () => {
               </table>
             </div>
 
-            {totalPages > 1 && (
-              <nav className={styles.pagination} aria-label="Contacts pages">
+            <nav className={styles.pagination} aria-label="Contacts pages">
+              <p className={styles.paginationSummary} aria-live="polite">
+                Showing{" "}
+                <strong>
+                  {firstItem}-{lastItem}
+                </strong>{" "}
+                of <strong>{total}</strong> contacts
+              </p>
+              <div className={styles.paginationControls}>
+                <label className={styles.pageSizeControl}>
+                  Rows per page
+                  <select
+                    onChange={(event) => {
+                      setIsLoading(true);
+                      setPage(1);
+                      setPageSize(Number(event.target.value));
+                    }}
+                    value={pageSize}
+                  >
+                    {PAGE_SIZE_OPTIONS.map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <button
                   className={styles.pageButton}
                   disabled={page <= 1 || isLoading}
                   onClick={() => goToPage(page - 1)}
+                  aria-label="Previous page"
                   type="button"
                 >
                   Previous
@@ -469,12 +498,13 @@ const Home = () => {
                   className={styles.pageButton}
                   disabled={page >= totalPages || isLoading}
                   onClick={() => goToPage(page + 1)}
+                  aria-label="Next page"
                   type="button"
                 >
                   Next
                 </button>
-              </nav>
-            )}
+              </div>
+            </nav>
           </>
         )}
 
