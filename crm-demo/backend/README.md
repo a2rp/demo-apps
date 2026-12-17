@@ -1,6 +1,6 @@
 # CRM Demo API
 
-The backend is a small TypeScript API that demonstrates the requested server-side stack: Fastify, PostgreSQL, raw SQL migrations, and a modular monolith structure. It implements a basic contacts vertical slice so the API can be run and tested without building the full CRM product.
+This backend is a small TypeScript API that demonstrates Fastify, PostgreSQL, raw SQL migrations, and a modular monolith structure. Its contacts feature supports listing, pagination, creation, editing, and deletion. It is a learning demo, not a complete CRM product.
 
 ## Requirements
 
@@ -10,13 +10,13 @@ The backend is a small TypeScript API that demonstrates the requested server-sid
 
 ## Install
 
-From this directory, install the backend dependencies:
+Run these commands from the `backend` directory:
 
 ```sh
 npm install
 ```
 
-Create a PostgreSQL database named `crm_demo` before running migrations. For example, if PostgreSQL command-line tools are available:
+Create a PostgreSQL database named `crm_demo` before running migrations. For example, if PostgreSQL command-line tools are installed:
 
 ```sh
 createdb crm_demo
@@ -26,13 +26,13 @@ createdb crm_demo
 
 The API reads these variables from the process environment:
 
-| Variable       | Default     | Purpose                                                                     |
-| -------------- | ----------- | --------------------------------------------------------------------------- |
-| `PORT`         | `3000`      | HTTP port; must be an integer from 1 to 65535                               |
-| `HOST`         | `127.0.0.1` | Network interface for the API server                                        |
-| `DATABASE_URL` | none        | PostgreSQL connection string; required for migrations and contact endpoints |
+| Variable       | Default     | Purpose                                                                  |
+| -------------- | ----------- | ------------------------------------------------------------------------ |
+| `PORT`         | `3000`      | HTTP port, from 1 to 65535                                               |
+| `HOST`         | `127.0.0.1` | Network interface for the API server                                     |
+| `DATABASE_URL` | none        | PostgreSQL connection URL, required for migrations and contact endpoints |
 
-Copy `.env.example` to `.env` if you do not already have a local `.env` file. Replace `DATABASE_URL` with the complete connection URI from your PostgreSQL provider. The app loads `.env` automatically, and `.env` is ignored by Git. In PowerShell, you can also set the value for the current terminal session:
+Copy `.env.example` to `.env` if you do not have a local environment file. Set `DATABASE_URL` to the full PostgreSQL connection URL from your provider. The app loads `.env` automatically, and `.env` is ignored by Git. In PowerShell, you can also set variables for the current terminal session:
 
 ```powershell
 $env:PORT = "3000"
@@ -40,7 +40,7 @@ $env:HOST = "127.0.0.1"
 $env:DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/crm_demo"
 ```
 
-The backend uses the full `DATABASE_URL`; a Supabase project name and password by themselves are not enough to connect. Use the host, port, database, username, password, and SSL options from the provider connection URI. Do not commit credentials.
+A Supabase project name and password by themselves are not enough to connect. Use the host, port, database, username, password, and SSL options from the provider connection details. Do not commit credentials.
 
 ## Run locally
 
@@ -50,15 +50,15 @@ Apply pending SQL migrations:
 npm run migrate
 ```
 
-Start the development server with file watching:
+Start the development server:
 
 ```sh
 npm run dev
 ```
 
-The server listens at `http://127.0.0.1:3000` by default. The health endpoint can be checked without a database connection; contact endpoints require PostgreSQL and the migration to be available.
+The server listens at `http://127.0.0.1:3000` by default. `GET /health` works without a database connection. Contact endpoints require PostgreSQL and the migration to be available.
 
-For a production-style local run, build and start the compiled server:
+For a production-style local run:
 
 ```sh
 npm run build
@@ -69,11 +69,11 @@ Keep the same environment variables set in the terminal used to start the server
 
 ## API
 
+All contact endpoints use JSON except `DELETE`, which returns an empty response with status `204`.
+
 ### Health check
 
 `GET /health`
-
-Response:
 
 ```json
 {
@@ -83,9 +83,9 @@ Response:
 
 ### List contacts
 
-`GET /api/contacts`
+`GET /api/contacts?page=1&pageSize=10`
 
-Returns contacts ordered newest first:
+Both query parameters are optional. `page` starts at 1. `pageSize` defaults to 10 and accepts values from 1 to 100. Contacts are ordered newest first, with the ID as a stable tie-breaker.
 
 ```json
 {
@@ -97,15 +97,21 @@ Returns contacts ordered newest first:
       "phone": null,
       "created_at": "2026-12-17T10:00:00.000Z"
     }
-  ]
+  ],
+  "pagination": {
+    "page": 1,
+    "pageSize": 10,
+    "total": 1,
+    "totalPages": 1
+  }
 }
 ```
+
+An empty contacts list has `data: []` and `totalPages: 0`.
 
 ### Create a contact
 
 `POST /api/contacts`
-
-Request body:
 
 ```json
 {
@@ -115,38 +121,64 @@ Request body:
 }
 ```
 
-`name` and `email` are required. `phone` is optional. The request schema rejects extra fields, blank names, invalid email addresses, and values over their configured length limits. The service trims names and phone numbers and lowercases email addresses before storing them.
+`name` and `email` are required. `phone` is optional. The request schema rejects extra fields, blank names, invalid email addresses, and values over their configured length limits. The service trims names and phone numbers and lowercases email addresses before storing them. A successful request returns `{ "data": contact }` with status `201`.
 
-The endpoint returns the created contact in a `data` object with status `201`. Invalid request bodies return `400`; an email already in use returns `409`.
+### Update a contact
+
+`PATCH /api/contacts/:id`
+
+Use the same body fields as contact creation. `name` and `email` are required, and `phone` is optional. An empty or omitted phone is stored as `null`. A successful request returns `{ "data": contact }` with status `200`.
+
+### Delete a contact
+
+`DELETE /api/contacts/:id`
+
+A successful request returns status `204` with no response body.
+
+### Errors
+
+- `400` for invalid request bodies, IDs, or pagination values
+- `404` when the requested contact does not exist
+- `409` when the email address is already used by another contact
+
+Error responses use this shape:
+
+```json
+{
+  "error": {
+    "message": "Contact was not found."
+  }
+}
+```
 
 ## Database and migrations
 
-The first migration creates the `contacts` table with an identity primary key, unique email, optional phone, and creation timestamp. Migrations are plain `.sql` files in `migrations/`, applied in filename order by `npm run migrate`.
+The initial migration creates the `contacts` table with an identity primary key, unique email, optional phone, and creation timestamp. Migrations are plain `.sql` files in `migrations/`, applied in filename order by `npm run migrate`.
 
-The migration runner records applied filenames in `schema_migrations` and skips them on later runs. Each new migration is executed inside a transaction. Add schema changes as a new numbered SQL file; do not edit a migration that has already been applied to a shared database.
+The migration runner records applied filenames in `schema_migrations` and skips them on later runs. Each migration runs inside a transaction. Add schema changes as a new numbered SQL file. Do not edit a migration that has already been applied to a shared database.
 
-The contact repository uses parameterized PostgreSQL queries through `pg`; the app does not use an ORM.
+The contact repository uses parameterized PostgreSQL queries through `pg`. The app does not use an ORM.
 
 ## Project structure
 
 ```text
 backend/
-├── migrations/                 # Raw PostgreSQL migrations
-├── src/
-│   ├── config/env.ts           # Process environment validation
-│   ├── db/                     # PostgreSQL pool and migration runner
-│   ├── modules/contacts/       # Schema, routes, controller, service, repository
-│   ├── app.ts                  # Fastify app factory and route registration
-│   └── server.ts               # HTTP server entry point
-├── tests/                      # Fastify injection tests
-└── package.json                # Scripts and dependencies
+|-- migrations/                 Raw PostgreSQL migrations
+|-- src/
+|   |-- config/env.ts            Process environment validation
+|   |-- db/                      PostgreSQL pool and migration runner
+|   |-- modules/contacts/        Schemas, routes, controller, service, repository
+|   |-- app.ts                   Fastify app factory and route registration
+|   `-- server.ts                HTTP server entry point
+|-- tests/                       Fastify injection tests
+`-- package.json                 Scripts and dependencies
 ```
 
-The contacts request flow is `route → controller → service → repository`. This keeps HTTP handling, business rules, and SQL access in separate, small modules while staying within one backend application.
+The contacts request flow is `route -> controller -> service -> repository`. This keeps HTTP handling, business rules, and SQL access in separate modules within one backend application.
 
 ## Quality checks
 
-Run the backend checks from this directory:
+Run these commands from the backend directory:
 
 ```sh
 npm test
@@ -156,8 +188,8 @@ npm run format:check
 npm run build
 ```
 
-`npm run format` applies the configured Prettier style. Tests use Vitest and Fastify's in-process request injection, so the current health and request-validation tests do not require a running PostgreSQL database.
+Tests use Vitest and Fastify's in-process request injection. Contact route tests mock the service layer, so they do not require a running PostgreSQL database.
 
 ## Scope
 
-This is an educational stack demo. It currently provides health checking and basic contact creation/listing only; authentication, authorization, contact updates/deletion, pagination, and production deployment configuration are outside this demo's scope.
+This demo shows a basic full-stack contacts workflow and the selected technologies. It does not yet include named user authentication, roles and permissions, per-user data scoping, audit logging, or production deployment configuration.
