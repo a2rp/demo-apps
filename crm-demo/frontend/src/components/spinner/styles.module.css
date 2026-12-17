@@ -1,10 +1,17 @@
 .spinner {
-    width: 2.5rem;
-    aspect-ratio: 1;
-    border: 3px solid rgb(255 90 36 / 20%);
-    border-top-color: #ff5a24;
-    border-radius: 50%;
-    animation: spin 0.75s linear infinite;
+    display: grid;
+    min-height: calc(100vh - 160px);
+    place-items: center;
+
+    &::after {
+        width: 2.5rem;
+        aspect-ratio: 1;
+        border: 3px solid rgb(255 90 36 / 20%);
+        border-top-color: #ff5a24;
+        border-radius: 50%;
+        animation: spin 0.75s linear infinite;
+        content: "";
+    }
 }
 
 @keyframes spin {
@@ -14,7 +21,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .spinner {
+    .spinner::after {
         animation-duration: 1.8s;
     }
 }
