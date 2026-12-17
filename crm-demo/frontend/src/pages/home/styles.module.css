@@ -752,6 +752,59 @@
       font-size: 0.88rem;
     }
 
+    .contactInfo {
+      display: grid;
+      gap: 0;
+      margin: 24px 0;
+      border: 1px solid #343636;
+      border-radius: 12px;
+      background: rgb(9 10 10 / 55%);
+
+      div {
+        display: grid;
+        grid-template-columns: 100px minmax(0, 1fr);
+        gap: 14px;
+        padding: 15px 16px;
+
+        & + div {
+          border-top: 1px solid #303232;
+        }
+      }
+
+      dt {
+        color: #929696;
+        font-size: 0.82rem;
+        font-weight: 650;
+      }
+
+      dd {
+        min-width: 0;
+        margin: 0;
+        color: #ededed;
+        font-size: 0.9rem;
+        overflow-wrap: anywhere;
+
+        a {
+          color: #f2f2f2;
+          text-decoration-color: rgb(255 255 255 / 35%);
+          text-underline-offset: 3px;
+
+          &:hover {
+            color: var(--contacts-accent);
+            text-decoration-color: currentColor;
+          }
+        }
+      }
+
+      @media (max-width: 420px) {
+        div {
+          grid-template-columns: 1fr;
+          gap: 6px;
+          padding: 13px 14px;
+        }
+      }
+    }
+
     .contactForm {
       display: grid;
       gap: 17px;
