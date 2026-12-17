@@ -1,20 +1,12 @@
-﻿import Fastify from "fastify";
+﻿import { buildApp } from "./app.js";
+import { env } from "./config/env.js";
 
-const app = Fastify({ logger: true });
+const app = buildApp();
 
-app.get("/health", async () => ({ status: "ok" }));
-
-const start = async (): Promise<void> => {
-  const port = Number(process.env.PORT ?? 3000);
-  const host = process.env.HOST ?? "127.0.0.1";
-
-  try {
-    const address = await app.listen({ port, host });
+try {
+    const address = await app.listen({ port: env.port, host: env.host });
     app.log.info(`CRM demo API listening at ${address}`);
-  } catch (error) {
+} catch (error) {
     app.log.error(error);
     process.exitCode = 1;
-  }
-};
-
-void start();
+}
