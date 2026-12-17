@@ -1,4 +1,4 @@
-﻿# CRM Demo
+# CRM Demo
 
 A small, working full-stack contacts app. It demonstrates a TypeScript monorepo with a React interface, a Fastify REST API, and PostgreSQL persistence using raw SQL and migrations.
 
@@ -218,4 +218,3 @@ crm-demo/
 ## Scope
 
 This is a focused demo of the selected technologies and a basic contacts workflow. Authentication, role-based access, and larger CRM modules are outside its scope.
-
