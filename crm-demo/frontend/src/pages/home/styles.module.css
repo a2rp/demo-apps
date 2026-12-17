@@ -32,6 +32,62 @@
   }
 }
 
+.addContactButton {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 16px;
+  border: 1px solid var(--contacts-accent, #ff5a24);
+  border-radius: 10px;
+  background: var(--contacts-accent, #ff5a24);
+  box-shadow: 0 8px 22px rgb(255 90 36 / 18%);
+  color: #17100d;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 750;
+  white-space: nowrap;
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+
+  span {
+    font-size: 1.35rem;
+    font-weight: 500;
+    line-height: 0.8;
+  }
+
+  &:hover:not(:disabled) {
+    background: #ff7547;
+    box-shadow: 0 10px 26px rgb(255 90 36 / 26%);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.65;
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgb(255 90 36 / 35%);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 480px) {
+    min-height: 40px;
+    gap: 6px;
+    padding: 0 11px;
+    font-size: 0.82rem;
+  }
+}
+
 .contactsPage {
   --contacts-accent: #ff5a24;
   --contacts-panel: #151515;
@@ -39,55 +95,6 @@
   width: min(1120px, calc(100% - 40px));
   margin: clamp(40px, 7vw, 88px) auto;
   color: #f4f4f4;
-
-  .addContactButton {
-    display: inline-flex;
-    min-height: 42px;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    padding: 0 16px;
-    border: 1px solid var(--contacts-accent);
-    border-radius: 10px;
-    background: var(--contacts-accent);
-    color: #17100d;
-    cursor: pointer;
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: 750;
-    white-space: nowrap;
-    transition:
-      background 160ms ease,
-      transform 160ms ease;
-
-    span {
-      font-size: 1.35rem;
-      font-weight: 500;
-      line-height: 0.8;
-    }
-
-    &:hover:not(:disabled) {
-      background: #ff7547;
-      transform: translateY(-1px);
-    }
-
-    &:disabled {
-      cursor: wait;
-      opacity: 0.65;
-    }
-
-    &:focus-visible {
-      outline: 3px solid rgb(255 90 36 / 35%);
-      outline-offset: 2px;
-    }
-
-    @media (max-width: 480px) {
-      min-height: 40px;
-      gap: 6px;
-      padding: 0 11px;
-      font-size: 0.82rem;
-    }
-  }
 
   .contactsIntro {
     margin-bottom: 32px;
