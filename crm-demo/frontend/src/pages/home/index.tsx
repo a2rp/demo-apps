@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import "./styles.module.css";
 import { createContact, getContacts } from "../../services/contacts";
 import type { Contact, CreateContactInput } from "../../types/contact";
 
