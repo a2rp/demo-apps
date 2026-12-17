@@ -1,61 +1,115 @@
 # CRM Demo
 
-A small full-stack contacts app built to demonstrate the requested technologies in a working vertical slice.
+A small, working full-stack contacts app. It demonstrates a TypeScript monorepo with a React interface, a Fastify REST API, and PostgreSQL persistence using raw SQL and migrations.
 
-## Stack
+## App screenshots
 
-- TypeScript monorepo managed with npm workspaces
-- React and Vite frontend
-- Fastify backend organized as a modular monolith
-- PostgreSQL accessed with parameterized raw SQL
-- SQL migration files for schema setup
-- Vitest, ESLint, and Prettier for quality checks
+The screenshots below show the React app's main page and its key interactions.
+
+### Contacts page
+
+Contact list, row actions, pagination, technology stack cards, and footer.
+
+![CRM Demo contacts overview](docs/screenshots/contacts-overview.png)
+
+### Contact details
+
+![Contact details dialog](docs/screenshots/contact-details.png)
+
+### Add a contact
+
+![Add contact dialog](docs/screenshots/add-contact-dialog.png)
+
+### Edit a contact
+
+![Edit contact dialog](docs/screenshots/edit-contact-dialog.png)
+
+### Delete confirmation
+
+![Delete confirmation dialog](docs/screenshots/delete-confirmation.png)
+
+### Pagination
+
+The table supports changing page size and moving between result pages.
+
+| Page 1                                                                     | Page 2                                                                      |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| ![Contacts pagination, first page](docs/screenshots/pagination-page-1.png) | ![Contacts pagination, second page](docs/screenshots/pagination-page-2.png) |
+
+### Technology descriptions
+
+![Technology description tooltip](docs/screenshots/technology-tooltip.png)
+
+### Unknown route
+
+![Not found page](docs/screenshots/not-found.png)
+
+## Features
+
+- List contacts with name, email, and optional phone number.
+- Create and edit contacts in accessible dialogs.
+- View a contact's details and creation date.
+- Confirm before deleting a contact.
+- Navigate paginated results and choose the number of rows per page.
+- Show success and error feedback with Sonner notifications.
+- Browse short descriptions of the technologies used in the app.
+- Keep data in PostgreSQL through the Fastify API.
+
+## Technology stack
+
+| Area     | Technologies                                                     |
+| -------- | ---------------------------------------------------------------- |
+| Frontend | React, TypeScript, Vite, React Router, CSS Modules               |
+| Backend  | Node.js, TypeScript, Fastify, REST API                           |
+| Database | PostgreSQL, parameterized raw SQL, SQL migrations, node-postgres |
+| Quality  | Vitest, ESLint, Prettier                                         |
+| Tooling  | npm workspaces                                                   |
 
 ## Requirements
 
 - Node.js 20 or newer
 - npm
-- A PostgreSQL database, local or hosted
+- PostgreSQL, either local or hosted
 
-## Install dependencies
+## Setup
 
-Run from this directory:
+Run commands from the `crm-demo` directory.
+
+Install dependencies:
 
 ```sh
 npm install
 ```
 
-## Configure the database
+Create `backend/.env` from `backend/.env.example`, then set `DATABASE_URL` to your PostgreSQL connection string. Keep `.env` private and do not commit it.
 
-Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL` to the full PostgreSQL connection URI from your provider. Keep `.env` private and do not commit it.
-
-Apply the database migration:
+Apply the database migrations:
 
 ```sh
 npm run migrate --workspace @crm-demo/backend
 ```
 
-The migration creates the contacts table. The migration runner records applied migration names and skips them on later runs.
-
-## Run the app
-
-Start the backend and frontend together:
+Start the frontend and backend development servers:
 
 ```sh
 npm run dev
 ```
 
-Vite prints the frontend URL. The frontend forwards `/api` and `/health` requests to the Fastify server at `http://127.0.0.1:3000`.
+Vite prints the frontend URL. The frontend forwards `/api` and `/health` requests to Fastify at `http://127.0.0.1:3000`.
 
-The demo lets you list contacts and add a contact with a name, email, and optional phone number.
+## API
 
-## API routes
-
-- `GET /health` checks that the API is running.
-- `GET /api/contacts` returns the contacts list.
-- `POST /api/contacts` creates a contact. Name and email are required. Phone is optional.
+| Method   | Path                | Description                                                       |
+| -------- | ------------------- | ----------------------------------------------------------------- |
+| `GET`    | `/health`           | Check that the API is available.                                  |
+| `GET`    | `/api/contacts`     | List contacts. Supports pagination query parameters.              |
+| `POST`   | `/api/contacts`     | Create a contact. Name and email are required; phone is optional. |
+| `PATCH`  | `/api/contacts/:id` | Update a contact.                                                 |
+| `DELETE` | `/api/contacts/:id` | Delete a contact.                                                 |
 
 ## Quality checks
+
+Run from `crm-demo`:
 
 ```sh
 npm run build
@@ -69,8 +123,10 @@ npm run format:check --workspace @crm-demo/backend
 
 ```text
 crm-demo/
-  backend/   Fastify API, PostgreSQL access, SQL migrations, and Vitest tests
-  frontend/  React contacts interface and Vite configuration
+  backend/                 Fastify API, PostgreSQL access, migrations, and tests
+  frontend/                React app, styles, and Vite configuration
+  docs/screenshots/         UI screenshots used in this README
+  README.md
 ```
 
-Authentication, authorization, and the larger CRM modules are outside this basic demo's scope.
+This is a focused demo of the selected technologies and a basic contacts workflow. Authentication, role-based access, and larger CRM modules are outside its scope.
