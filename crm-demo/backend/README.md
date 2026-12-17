@@ -32,7 +32,7 @@ The API reads these variables from the process environment:
 | `HOST`         | `127.0.0.1` | Network interface for the API server                                        |
 | `DATABASE_URL` | none        | PostgreSQL connection string; required for migrations and contact endpoints |
 
-`.env.example` documents the local values. The current backend scripts do not automatically load a `.env` file, so set the variables in the terminal before running commands. In PowerShell:
+Copy `.env.example` to `.env` if you do not already have a local `.env` file. Replace `DATABASE_URL` with the complete connection URI from your PostgreSQL provider. The app loads `.env` automatically, and `.env` is ignored by Git. In PowerShell, you can also set the value for the current terminal session:
 
 ```powershell
 $env:PORT = "3000"
@@ -40,7 +40,7 @@ $env:HOST = "127.0.0.1"
 $env:DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/crm_demo"
 ```
 
-Use the username, password, host, and database name configured for your PostgreSQL installation. Do not commit credentials.
+The backend uses the full `DATABASE_URL`; a Supabase project name and password by themselves are not enough to connect. Use the host, port, database, username, password, and SSL options from the provider connection URI. Do not commit credentials.
 
 ## Run locally
 
