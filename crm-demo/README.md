@@ -17,9 +17,7 @@ A small, working full-stack contacts app. It demonstrates a TypeScript monorepo 
 
 The screenshots below show the React app's main page and its key interactions.
 
-Watch the [CRM Demo walkthrough video](docs/videos/crm-demo-walkthrough.webm) to see the main contact workflows in action.
-
-Watch the [clean CRM app video](docs/videos/crm-demo-clean.webm) for the same app flow without walkthrough labels or a progress overlay.
+Watch the [CRM Demo app video](docs/videos/crm-demo-complete.webm) for a slow, full-page recording of the contacts workflow, including add, edit, view, pagination, delete, technology details, and scrolling.
 
 ### Contacts page
 
