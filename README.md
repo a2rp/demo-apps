@@ -24,7 +24,7 @@ The apps are independent examples. They may use different technologies and are n
 
 | Application | Category | Folder | App guide |
 | --- | --- | --- | --- |
-| TypeScript, React, Vite, Fastify, and PostgreSQL CRM demo | Technology learning and task-based practice | [`ts-react-vite-fastify-postgres-crm-demo/`](ts-react-vite-fastify-postgres-crm-demo/) | [Read the app guide](ts-react-vite-fastify-postgres-crm-demo/README.md) |
+| TypeScript, React, Vite, Fastify, and PostgreSQL CRM demo | Technology learning and task-based practice | [`projects/ts-react-vite-fastify-postgres-crm-demo/`](projects/ts-react-vite-fastify-postgres-crm-demo/) | [Read the app guide](projects/ts-react-vite-fastify-postgres-crm-demo/README.md) |
 
 The app guide contains that application's detailed description, requirements, screenshots, and instructions for running it.
 
