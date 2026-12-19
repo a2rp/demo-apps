@@ -108,7 +108,7 @@ This project uses a small set of common tools. Here is what each one does in thi
 
 ## Run the app locally
 
-Run these commands from the `crm-demo` project folder. The root `package.json` manages the frontend and backend as npm workspaces, so install dependencies once from this folder.
+Run these commands from the `ts-react-vite-fastify-postgres-crm-demo` project folder. The root `package.json` manages the frontend and backend as npm workspaces, so install dependencies once from this folder.
 
 ### 1. Install dependencies
 
@@ -182,7 +182,7 @@ The app keeps its data in PostgreSQL, so contacts remain after restarting the br
 
 ## Quality checks
 
-Run these from the `crm-demo` project folder:
+Run these from the `ts-react-vite-fastify-postgres-crm-demo` project folder:
 
 ```sh
 npm run build
@@ -204,7 +204,7 @@ The build compiles the frontend and backend. Lint checks code style. Vitest runs
 ## Project layout
 
 ```text
-crm-demo/
+ts-react-vite-fastify-postgres-crm-demo/
   package.json              Root npm workspace scripts
   package-lock.json         Shared dependency lockfile
   backend/                 Fastify API, PostgreSQL access, migrations, and tests

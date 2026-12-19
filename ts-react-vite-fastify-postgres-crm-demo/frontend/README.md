@@ -9,7 +9,7 @@ A small React and TypeScript app for viewing and adding contacts. The frontend c
 
 ## Install
 
-Run this from the `crm-demo` project root:
+Run this from the `ts-react-vite-fastify-postgres-crm-demo` project root:
 
 ```sh
 npm install
@@ -19,7 +19,7 @@ npm install
 
 Configure and start the backend first. Follow the setup instructions in [`../backend/README.md`](../backend/README.md), including its PostgreSQL connection and migration steps.
 
-Start the frontend from the `crm-demo` project root:
+Start the frontend from the `ts-react-vite-fastify-postgres-crm-demo` project root:
 
 ```sh
 npm run dev --workspace @crm-demo/frontend
@@ -29,7 +29,7 @@ Open the local URL printed by Vite. The Vite proxy forwards `/api` and `/health`
 
 ## Available commands
 
-Run these from the `crm-demo` project root:
+Run these from the `ts-react-vite-fastify-postgres-crm-demo` project root:
 
 ```sh
 npm run build --workspace @crm-demo/frontend
